@@ -9,14 +9,14 @@ A Claude Code plugin with two layers:
 2. **Adaptive multi-agent engineering framework.** Covers:
    - project discovery and bootstrap;
    - a task system with lifecycle states, dependencies and handoffs;
-   - an orchestrator that delegates to 24 single-responsibility agents,
+   - an orchestrator that delegates to 25 single-responsibility agents,
      with central model routing;
    - independent code, security and UI review, with blocking gates;
    - guardrail hooks;
    - evidence-based self-improvement.
 
 Deterministic logic (task state, gates, routing, discovery, bootstrap,
-validation) lives in zero-dependency Node scripts with 75 automated tests.
+validation) lives in zero-dependency Node scripts with 195 automated tests.
 Agents and skills contain only the judgment.
 
 > **Verification status.** Every `node scripts/*.mjs`, `npm test` and
@@ -71,16 +71,16 @@ flowchart LR
 
 | Layer | Path | Responsibility |
 |---|---|---|
-| Agents | [`agents/`](agents/) | 24 agents, one responsibility each. Least-privilege tools, model generated from routing config |
-| Skills | [`skills/`](skills/) | Procedures loaded on demand: orchestration, task-planning, project-bootstrap, project-discovery, code-review, security-review (8 references), premium-ui (6 references), testing-tdd, documentation, self-improvement, handoff-protocol, project-kickstarter |
-| Commands | [`commands/`](commands/) | Thin entry points: bootstrap, plan, run-task, review, security-audit, ui-audit, status, improve |
+| Agents | [`agents/`](agents/) | 25 agents, one responsibility each. Least-privilege tools, model generated from routing config |
+| Skills | [`skills/`](skills/) | Procedures loaded on demand: orchestration, task-planning, project-bootstrap, project-discovery, code-review, security-review (8 references), premium-ui (6 references), testing-tdd, documentation, self-improvement, handoff-protocol, presales-analysis, project-kickstarter |
+| Commands | [`commands/`](commands/) | Thin entry points: bootstrap, plan, run-task, review, security-audit, ui-audit, status, improve, presales |
 | Hooks | [`hooks/`](hooks/) | Opt-in guardrails (only active in bootstrapped projects) |
 | Config | [`config/`](config/) | Agent registry and access levels, model routing, capability map, protected paths, defaults |
 | Schemas | [`schemas/`](schemas/) | Task, handoff, review, proposal, framework-config |
 | Scripts | [`scripts/`](scripts/) | The deterministic engine and CLIs |
 | Templates | [`templates/`](templates/) | Task, handoff, review, profile, specialist agent |
 | Tests | [`tests/`](tests/) | Unit and integration tests, plus 5 fixture projects |
-| Docs | [`docs/architecture/`](docs/architecture/) | [Initial audit](docs/architecture/initial-audit.md), [research & decisions](docs/architecture/research-and-decisions.md), [task lifecycle](docs/architecture/task-lifecycle.md), [model routing](docs/architecture/model-routing.md), [security model](docs/architecture/security-model.md), [project memory](docs/architecture/memory.md) |
+| Docs | [`docs/architecture/`](docs/architecture/) | [Initial audit](docs/architecture/initial-audit.md), [research & decisions](docs/architecture/research-and-decisions.md), [task lifecycle](docs/architecture/task-lifecycle.md), [model routing](docs/architecture/model-routing.md), [security model](docs/architecture/security-model.md), [project memory](docs/architecture/memory.md), [presales](docs/architecture/presales.md) |
 
 The framework layer lives in the plugin and is never copied into
 projects. Each bootstrapped project gets only its project layer:
@@ -146,6 +146,7 @@ writing this README.
 | `/project-kickstarter:ui-audit` | route or component | Accessibility, visual verification (when browser tools exist) and design-system consistency |
 | `/project-kickstarter:status` | optional `TASK-ID` | Read-only status, runnable batch, gates, validation |
 | `/project-kickstarter:improve` | focus or feedback | Evidence-based improvement proposals. Never applied without approval |
+| `/project-kickstarter:presales` | `brief <ad text|path>` | `plan <BRIEF-id>` | Presales phase, before any work is won: extracts a structured client brief from a freelance job ad, then drafts a scope/estimate plan from a human-approved brief. Analysis only, never writes application code; ad text is treated as untrusted data. See [presales](docs/architecture/presales.md) |
 | `/project-kickstarter:project-kickstarter` | — | The original interview kickstarter |
 
 You can also run the agents directly, e.g. "use the
@@ -311,6 +312,7 @@ delegate. The recommended `.claude/settings.json` rules (deny reading
 | Security | security-reviewer, threat-modeler, dependency-auditor (security), security-tester (coding) | read-only / docs / audit / test files |
 | UI | ui-director (ui), accessibility-auditor (review), visual-qa (ui) | docs / read-only (inherit MCP browser tools) |
 | Improvement | improvement-analyst (reasoning) | writes proposals only |
+| Presales | presales-analyst (coding) | read-only + Bash; records written via `presales.mjs` |
 
 Every agent file defines: activation, inputs, outputs, procedure,
 acceptance criteria, blockers, and the shared
@@ -364,13 +366,14 @@ containing `.claude/agent-framework.json` or `.git`. Most also accept
 | `scripts/routing.mjs` | `resolve <agent> [--task ID] [--attempt N] [--unavailable a,b]`, `table`, `check`, `sync` |
 | `scripts/metrics.mjs` | `summary`, `proposals` |
 | `scripts/memory.mjs` | `add [--type --statement --source --confidence --approval-status --sensitivity --tags --expires]`, `get <ID>`, `list [--type] [--tags] [--all]`, `search <query> [--type] [--tags] [--all] [--limit N=5]`, `supersede <OLD-ID>`, `validate`, `export [--format jsonl\|md] [--include-sensitive]` — see [`docs/architecture/memory.md`](docs/architecture/memory.md) |
+| `scripts/presales.mjs` | `brief|plan` + `add`, `get <ID>`, `list [--all]`, `approve <ID> --approved-by <name>`, `validate`, `export [--format jsonl|md] [--out <path>]` — see [`docs/architecture/presales.md`](docs/architecture/presales.md) |
 | `scripts/validate.mjs` | repository-wide validation of this plugin |
 
 ## Developing this plugin
 
 ```bash
-npm test                                  # = node scripts/run-tests.mjs  → 75 tests, 0 failures
-node scripts/validate.mjs                 # OK: 24 agents, 12 skills, 8 commands checked; 0 error(s), 0 warning(s)
+npm test                                  # = node scripts/run-tests.mjs  → 195 tests, 0 failures
+node scripts/validate.mjs                 # OK: 25 agents, 13 skills, 9 commands checked; 0 error(s), 0 warning(s)
 node scripts/routing.mjs check            # OK: routing consistent
 node scripts/sync-hook-template.mjs --check
 claude plugin validate . --strict         # marketplace manifest
