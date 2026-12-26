@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "notes": "Framework tiers map to capability slots, and only the slot table names Codex models, so a model rename is a one-line edit here. Override per project in .claude/agent-framework.json: { \"codex_models\": { \"<slot>\": \"<slug>\" } }. A slot whose model is null blocks resolution (a Codex agent with no model would silently inherit the parent's). A null effort leaves model_reasoning_effort unset. review and security use top while coding and ui use standard, so reviewers differ from implementers. If the top model is also the parent session's model, reviewers run on the same model as the orchestrator and their independence rests on separate context only. List the effective mapping with: node scripts/lib/codex-routing.mjs check",
+  "slots": {
+    "top":      { "model": null },
+    "standard": { "model": "gpt-6.2-sol" },
+    "fast":     { "model": "gpt-6-luna" }
+  },
+  "tiers": {
+    "reasoning": { "slot": "top",      "effort": "high" },
+    "coding":    { "slot": "standard", "effort": "high" },
+    "fast":      { "slot": "fast",     "effort": null },
+    "review":    { "slot": "top",      "effort": "high" },
+    "security":  { "slot": "top",      "effort": "high" },
+    "ui":        { "slot": "standard", "effort": "high" }
+  }
+}
