@@ -8,8 +8,13 @@
     "progress": "reports/progress.md",
     "profile": "project-context/project-profile.md",
     "risk_acceptances": "project-context/risk-acceptances.md",
-    "improvements": "reports/improvements"
+    "improvements": "reports/improvements",
+    "memory": "project-context/memory/records.jsonl",
+    "memory_project_id": "project-context/memory/project-id.json",
+    "presales_briefs": "project-context/presales/briefs.jsonl",
+    "presales_plans": "project-context/presales/plans.jsonl"
   },
+  "mode": "delivery",
   "concurrency": {
     "max_parallel": 3
   },
@@ -26,7 +31,8 @@
       "high"
     ],
     "require_verified_fix": true,
-    "security_review_on_sensitive_paths": true
+    "security_review_on_sensitive_paths": true,
+    "require_independent_review_model": true
   },
   "task_limits": {
     "max_scope_globs": 12,

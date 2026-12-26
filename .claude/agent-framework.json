@@ -2,6 +2,7 @@
   "version": 1,
   "generated_by": "project-kickstarter bootstrap 0.2.0",
   "enabled_agents": [
+    "backend-engineer",
     "code-reviewer",
     "dependency-auditor",
     "devops-engineer",

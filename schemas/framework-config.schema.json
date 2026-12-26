@@ -8,6 +8,7 @@
   "properties": {
     "version": { "const": 1 },
     "generated_by": { "type": "string" },
+    "mode": { "enum": ["delivery", "presales"] },
     "enabled_agents": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }, "uniqueItems": true },
     "agent_aliases": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" } },
     "specialists": {
@@ -43,7 +44,8 @@
         "required_reviews": { "type": "array", "items": { "enum": ["code", "security", "ui", "visual", "architecture"] }, "uniqueItems": true },
         "block_severities": { "type": "array", "items": { "enum": ["critical", "high", "medium", "low", "info"] }, "minItems": 1, "uniqueItems": true },
         "require_verified_fix": { "type": "boolean" },
-        "security_review_on_sensitive_paths": { "type": "boolean" }
+        "security_review_on_sensitive_paths": { "type": "boolean" },
+        "require_independent_review_model": { "type": "boolean" }
       }
     },
     "routing": {

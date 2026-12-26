@@ -1,0 +1,27 @@
+# Dependencies and generated output
+node_modules/
+graphify-out/
+coverage/
+dist/
+*.log
+
+# Personal / local-only Claude Code settings
+.claude/settings.local.json
+
+# Runtime telemetry (machine-generated; progress.md is the human ledger)
+reports/metrics/events.jsonl
+
+# Secrets: never commit real env files
+.env
+.env.*
+!.env.example
+# ...except the intentionally fake test fixtures (values are FIXTURE-prefixed)
+!tests/fixtures/**/.env
+!tests/fixtures/**/.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
